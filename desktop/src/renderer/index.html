@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>Арабус</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- Строка поиска -->
+    <div class="bar">
+      <svg class="bar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+      <div class="input-wrap">
+        <span class="ghost" id="ghost"></span>
+        <input id="q" type="text" placeholder="Слово на арабском или русском" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="hint" id="hint" hidden></span>
+      <button class="mode" id="mode" title="Режим поиска (Ctrl+E)">часть слова</button>
+      <button class="bar-btn" data-panel="favorites" title="Избранное">★</button>
+      <button class="bar-btn" data-panel="history" title="История">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 15,14"/></svg>
+      </button>
+      <button class="bar-btn" data-panel="settings" title="Настройки">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+
+    <!-- Импорт словаря (первый запуск) -->
+    <div class="import" id="importView" hidden>
+      <div class="import-title">Нужен файл словаря</div>
+      <p>Арабус работает без интернета на словаре БАРС (Баранов). Скачайте <b>БАРС.dictionary.zip</b> на странице БАРС и укажите его — это нужно сделать один раз.</p>
+      <div class="import-actions">
+        <button class="btn primary" id="importFound" hidden></button>
+        <button class="btn" id="importPick">Выбрать файл…</button>
+        <button class="btn link" id="openBars">Страница скачивания БАРС</button>
+      </div>
+      <div class="import-msg" id="importMsg"></div>
+    </div>
+
+    <!-- Результаты + статья -->
+    <div class="main" id="mainView">
+      <div class="list" id="list"></div>
+      <div class="detail" id="detail"></div>
+    </div>
+
+    <!-- Избранное / история / настройки -->
+    <div class="panel" id="panelView" hidden>
+      <div class="tabs">
+        <button class="tab" data-panel="favorites">★ Избранное</button>
+        <button class="tab" data-panel="history">История</button>
+        <button class="tab" data-panel="settings">Настройки</button>
+        <span class="tabs-spacer"></span>
+        <button class="btn link" id="closePanel">← к поиску (Esc)</button>
+      </div>
+
+      <div class="main" id="wordsPanel">
+        <div class="list" id="panelList"></div>
+        <div class="detail">
+          <div id="panelDetail"></div>
+          <div class="panel-actions">
+            <span id="panelCount"></span>
+            <button class="btn primary" id="exportAnki">Выгрузить в Anki</button>
+            <button class="btn" id="clearHistory" hidden>Очистить историю</button>
+          </div>
+          <div class="panel-msg" id="panelMsg"></div>
+        </div>
+      </div>
+
+      <div class="settings" id="settingsPanel" hidden>
+        <label class="row">
+          <span>Горячая клавиша</span>
+          <input id="setHotkey" class="field" readonly title="Щёлкните и нажмите новое сочетание">
+        </label>
+        <label class="row">
+          <span>Тема</span>
+          <select id="setTheme" class="field">
+            <option value="system">Как в Windows</option>
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Размер текста</span>
+          <span class="field-inline"><input id="setScale" type="range" min="80" max="160" step="10"><b id="setScaleVal"></b></span>
+        </label>
+        <label class="row check"><input id="setTop" type="checkbox"><span>Окно поверх всех окон</span></label>
+        <label class="row check"><input id="setAutostart" type="checkbox"><span>Запускать вместе с Windows</span></label>
+        <label class="row">
+          <span>Машинный перевод</span>
+          <select id="setTranslator" class="field"></select>
+        </label>
+        <label class="row" id="setKeyRow" hidden>
+          <span>Ключ переводчика</span>
+          <input id="setTranslatorKey" class="field" type="password" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="settings-msg" id="settingsMsg"></div>
+        <p class="settings-note">Расширение Арабус для Chrome берёт перевод из этого приложения — без интернета и с тем же поиском по словоформам.</p>
+      </div>
+    </div>
+
+    <!-- Машинный перевод: отдельная строка под словарём -->
+    <div class="mt" id="mtBar" hidden>
+      <span class="mt-src" id="mtSrc"></span>
+      <span class="mt-text" id="mtText"></span>
+      <button class="mt-copy" id="mtCopy" title="Скопировать перевод">копировать</button>
+    </div>
+
+    <div class="foot">
+      <span id="footInfo"></span>
+      <span class="keys"><kbd>↑↓</kbd> выбор <kbd>Tab</kbd> дополнить <kbd>Ctrl+D</kbd> ★ <kbd>Ctrl+E</kbd> режим <kbd>Esc</kbd> закрыть</span>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

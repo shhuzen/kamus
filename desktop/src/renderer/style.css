@@ -1,0 +1,356 @@
+﻿/* Scheherazade New (SIL, лицензия OFL) — чёткий насх с хорошо различимыми огласовками.
+   unicode-range: шрифт берётся только для арабских символов, кириллица остаётся в Segoe UI */
+@font-face {
+  font-family: "Arabus Arabic";
+  src: url("fonts/ScheherazadeNew-Regular.ttf") format("truetype");
+  font-weight: 400;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Arabus Arabic";
+  src: url("fonts/ScheherazadeNew-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --bg: #1f2120;
+  --panel: rgba(255, 255, 255, 0.04);
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #ececec;
+  --muted: #9aa19d;
+  --green: #2e8b57;
+  --green-soft: rgba(46, 139, 87, 0.22);
+  --ar: #ff7a6b;
+  --ar-in: #f3a093;
+  --sel: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f7f8f7;
+    --panel: rgba(0, 0, 0, 0.03);
+    --line: rgba(0, 0, 0, 0.08);
+    --text: #1a1a1a;
+    --muted: #6b716d;
+    --green: #1b5e3b;
+    --green-soft: rgba(27, 94, 59, 0.12);
+    --ar: #c0392b;
+    --ar-in: #b4473a;
+    --sel: rgba(0, 0, 0, 0.06);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 "Arabus Arabic", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: subpixel-antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+[dir="rtl"], .item-ar, .card-ar, .ar-in {
+  font-family: "Arabus Arabic", "Segoe UI", serif;
+}
+
+.shell { display: flex; flex-direction: column; height: 100%; }
+
+/* --- Строка поиска --- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+.bar-icon { color: var(--muted); flex: none; }
+.input-wrap { position: relative; flex: 1; -webkit-app-region: no-drag; }
+.input-wrap input, .ghost {
+  width: 100%;
+  font: 400 20px/1.9 "Arabus Arabic", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  padding: 0;
+  border: 0;
+  white-space: pre;
+}
+.input-wrap input {
+  position: relative;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  unicode-bidi: plaintext;
+}
+.input-wrap input::placeholder { color: var(--muted); }
+.ghost {
+  position: absolute;
+  inset: 0;
+  color: var(--muted);
+  opacity: 0.6;
+  pointer-events: none;
+  overflow: hidden;
+  unicode-bidi: plaintext;
+}
+.ghost .typed { color: transparent; }
+
+.hint {
+  -webkit-app-region: no-drag;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.7;
+}
+.hint[hidden] { display: none; }
+.hint kbd { font-size: 10.5px; margin: 0; }
+.hint span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mode {
+  -webkit-app-region: no-drag;
+  flex: none;
+  font: 12px "Segoe UI", sans-serif;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.mode.on { color: #fff; background: var(--green); border-color: var(--green); }
+
+/* --- Основная область --- */
+.main { flex: 1; display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+.main[hidden], .import[hidden] { display: none; }
+
+.list { overflow-y: auto; padding: 6px; border-right: 1px solid var(--line); }
+.item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: default;
+  border-left: 3px solid transparent;
+}
+.item:hover { background: var(--panel); }
+.item.sel { background: var(--sel); border-left-color: var(--green); }
+.item-ar { font-size: 26px; color: var(--ar); text-align: right; line-height: 1.35; font-weight: 600; }
+.item-ar sup, .card-ar sup { font-size: 11px; color: var(--muted); margin-right: 2px; }
+.item-ru {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item.sel .item-ru { color: var(--text); }
+
+.detail { overflow-y: auto; padding: 14px 18px 18px; user-select: text; }
+
+.card {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: var(--panel);
+  border-left: 3px solid var(--line);
+}
+.card.main { background: var(--green-soft); border-left-color: var(--green); padding: 14px 16px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-direction: row-reverse; }
+.card-ar { font-size: 30px; line-height: 1.3; color: var(--ar); font-weight: 600; }
+.card.main .card-ar { font-size: 42px; }
+.card-tr { color: var(--muted); font-size: 13px; font-style: italic; }
+.card-gram { font-size: 13px; color: var(--muted); margin: 2px 0 4px; }
+.card-meaning { font-size: 14.5px; line-height: 1.6; }
+.card.main .card-meaning { font-size: 15px; }
+.ar-in { color: var(--ar-in); font-size: 1.25em; line-height: 1; }
+
+.root-title {
+  margin: 16px 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.root-title span { font-size: 22px; color: var(--ar); text-transform: none; letter-spacing: 0; }
+
+.welcome { padding: 40px 10px; text-align: center; }
+.welcome-title { font-size: 30px; font-weight: 700; letter-spacing: 0.25em; color: var(--green); }
+.welcome-sub { color: var(--muted); margin-top: 6px; }
+.welcome-stat { margin-top: 18px; font-size: 13px; }
+.welcome-hint { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+
+/* --- Импорт --- */
+.import { flex: 1; padding: 36px 40px; }
+.import-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.import p { color: var(--muted); max-width: 560px; }
+.import-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.btn {
+  font: 13px "Segoe UI", sans-serif;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.link { background: none; border-color: transparent; color: var(--green); text-decoration: underline; }
+.import-msg { margin-top: 14px; color: var(--ar); }
+
+/* --- Подвал --- */
+.foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+kbd {
+  font: 10.5px "Segoe UI", sans-serif;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  margin: 0 3px 0 8px;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+/* --- Кнопки панелей в строке поиска --- */
+.bar-btn {
+  -webkit-app-region: no-drag;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.bar-btn:hover { background: var(--panel); color: var(--text); }
+.bar-btn.on { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+
+/* --- Звёздочка у главного слова --- */
+.card-side { display: flex; align-items: baseline; gap: 10px; }
+.star {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.star:hover { color: #f5b301; }
+.star.on { color: #f5b301; }
+
+/* --- Панели --- */
+.panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.panel[hidden], .settings[hidden], #wordsPanel[hidden] { display: none; }
+.tabs { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.tab {
+  font: 13px "Segoe UI", sans-serif;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.tab.on { color: var(--text); border-bottom-color: var(--green); }
+.tabs-spacer { flex: 1; }
+.panel .main { flex: 1; }
+.panel-empty { padding: 30px 12px; color: var(--muted); text-align: center; font-size: 13px; }
+.panel-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+.panel-actions span { flex: 1; }
+.panel-msg { margin-top: 8px; font-size: 12.5px; color: var(--muted); word-break: break-all; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* --- Настройки --- */
+.settings { padding: 18px 24px; overflow-y: auto; }
+.row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; font-size: 13.5px; }
+.row > span:first-child { width: 160px; color: var(--muted); }
+.row.check { gap: 10px; }
+.row[hidden] { display: none; }
+.row.check span { width: auto; color: var(--text); }
+.field {
+  font: 13.5px "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 220px;
+  outline: none;
+}
+.field:focus { border-color: var(--green); }
+select.field option { background: var(--bg); color: var(--text); }
+#setHotkey { cursor: pointer; }
+.field-inline { display: flex; align-items: center; gap: 10px; }
+.field-inline input { width: 180px; accent-color: var(--green); }
+.row.check input { accent-color: var(--green); width: 16px; height: 16px; }
+.settings-msg { min-height: 18px; font-size: 12.5px; color: var(--green); }
+.settings-msg.err { color: var(--ar); }
+.settings-note { margin-top: 18px; font-size: 12px; color: var(--muted); max-width: 520px; }
+
+/* --- Появление окна --- */
+/* Без масштабирования: при scale браузер пересчитывает растр текста, и в конце заметен рывок.
+   Только прозрачность и небольшой сдвиг — так переход читается плавным. */
+@keyframes arabus-appear {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+.shell.appear { animation: arabus-appear 380ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+/* Карточка слова намеренно без анимации: она перерисовывается на каждую набранную
+   букву и при переходе по списку, и любое движение здесь выглядит дёрганьем. */
+
+/* --- Строка машинного перевода --- */
+.mt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13.5px;
+  user-select: text;
+}
+.mt[hidden] { display: none; }
+.mt-src {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mt-text {
+  flex: 1;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mt.mt-error .mt-text { color: var(--muted); font-size: 12px; }
+.mt-copy {
+  flex: none;
+  font: 11px "Segoe UI", sans-serif;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.mt-copy:hover { color: var(--text); }
+.mt-copy[hidden] { display: none; }

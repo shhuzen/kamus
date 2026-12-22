@@ -1,0 +1,3 @@
+Scheherazade New — Copyright (c) 1994-2023, SIL International (https://software.sil.org/scheherazade/).
+Шрифт распространяется по лицензии SIL Open Font License, Version 1.1: https://openfontlicense.org
+Используется в приложении без изменений.

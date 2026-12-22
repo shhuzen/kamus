@@ -1,0 +1,37 @@
+{
+  "name": "kamus-desktop",
+  "productName": "Камус",
+  "version": "1.1.0",
+  "description": "Офлайн арабско-русский словарь (БАРС/Баранов) - окно-лаунчер по Alt+Shift+A",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir",
+    "test": "node --test test/morph.test.js"
+  },
+  "build": {
+    "appId": "me.kamus.desktop",
+    "files": [
+      "src/**/*"
+    ],
+    "win": {
+      "icon": "src/icon.png",
+      "signAndEditExecutable": false
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "asarUnpack": [
+      "node_modules/koffi/**"
+    ],
+    "executableName": "kamus"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "author": "shhuzen",
+  "dependencies": {
+    "koffi": "^3.3.2"
+  }
+}
